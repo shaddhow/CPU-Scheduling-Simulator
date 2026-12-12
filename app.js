@@ -8,8 +8,6 @@ const A = {
   PRI: ['Priority', 'flag', 'Priority scheduling', 'The ready process with the highest priority runs until it finishes.'],
   PRIP: ['Priority (P)', 'layers', 'Preemptive priority', 'A newly arrived process with a higher priority interrupts the running one.'],
   RR: ['Round Robin', 'rr', 'Round robin', 'Each process gets one time quantum, then goes to the back of the queue.'],
-  HRRN: ['HRRN', 'ratio', 'Highest response ratio next', 'Picks the ready process with the highest (waiting + burst) / burst ratio, so short jobs win without starving long ones.'],
-  MLFQ: ['MLFQ', 'mlfq', 'Multilevel feedback queue', 'Three queues with 2/4/8 ms quanta. New processes start at the top; a full quantum drops a process one level, and aging promotes waiters every 20 ms.']
 };
 const C = ['#3b6df0', '#e5703a', '#1fa37a', '#c2489c', '#8a5cf0', '#d9a21b', '#0fa3b8', '#e0524f', '#5f8a2a', '#6b7280'];
 const USES_PRIORITY = new Set(['PRI', 'PRIP']);
@@ -521,7 +519,7 @@ addEventListener('hashchange', () => {
   const s = readShare();
   if (!s) return;
   procs = s.p;
-  algo = s.a;
+  algo = A[s.a] ? s.a : 'FCFS';
   $('#q').value = s.q;
   tabs();
   rows();
