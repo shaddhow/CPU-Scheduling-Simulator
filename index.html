@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CPU Scheduling Algorithm Simulator</title>
+<meta name="description" content="Interactive CPU scheduling simulator with Gantt charts, metrics and algorithm comparison. Explore FCFS, SJF, SRTF, Priority, Round Robin, HRRN and MLFQ.">
+<meta property="og:title" content="CPU Scheduling Algorithm Simulator">
+<meta property="og:description" content="Visualise and compare classic CPU scheduling algorithms in real time.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5bea'/%3E%3Crect x='18' y='18' width='28' height='28' rx='6' fill='white'/%3E%3Crect x='27' y='27' width='10' height='10' rx='2' fill='%232f5bea'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -177,6 +182,33 @@ input[type=number]:hover{border-color:var(--mute)}input[type=number]:focus{borde
  td{padding:4px}
 }
 @media(prefers-reduced-motion:reduce){.blk,.ct i{animation:none}.tip,.mwrap,.modal{transition:none}}
+/* ---------- additions ---------- */
+[hidden]{display:none!important}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:var(--accs)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.warn{color:#b4453e;background:rgba(217,69,61,.1);border:1px solid rgba(217,69,61,.25);border-radius:10px;padding:8px 12px;font:500 13px Figtree,sans-serif;margin:10px 0 0}
+:root[data-theme="dark"] .warn{color:#ff9b93;background:rgba(255,90,80,.08);border-color:rgba(255,120,110,.25)}
+.rh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hh-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.playcap{color:var(--mute);font-size:13px;min-height:18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 8px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--idle);border:1px solid var(--line);border-radius:14px}
+.stat .tile{width:36px;height:36px;border-radius:11px}
+.stat b{display:block;font:700 24px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.stat b small{font:500 13px Figtree,sans-serif;color:var(--mute);letter-spacing:0;margin-left:4px}
+.stat span{color:var(--mute);font-size:12.5px}
+#track.noanim .blk,#cmp.noanim .ct i{animation:none}
+.blk{transition:opacity .25s,filter .25s}
+.blk.pending{opacity:.16;filter:grayscale(1)}
+.blk.active{outline:3px solid var(--acc);outline-offset:-3px;z-index:2}
+.mwrap{visibility:hidden}
+.mwrap.on{visibility:visible}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font:500 14px Figtree,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;box-shadow:var(--sh);max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.stat{padding:10px 12px}.stat b{font-size:21px}.hh-r{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -198,6 +230,12 @@ input[type=number]:hover{border-color:var(--mute)}input[type=number]:focus{borde
 <symbol id="gauge" viewBox="0 0 24 24"><path d="M4.2 18a9 9 0 1 1 15.6 0"/><path d="M12 14l4-4.5"/><circle cx="12" cy="14" r="1.2"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.2-2.5 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></symbol>
 <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9L17.5 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="ratio" viewBox="0 0 24 24"><path d="M5 19L19 5"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></symbol>
+<symbol id="mlfq" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M18 15l3 3-3 3"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11M8 11.5l4 4 4-4M5 19.5h14"/></symbol>
 </defs></svg>
 
 <div class="wrap">
@@ -217,39 +255,43 @@ input[type=number]:hover{border-color:var(--mute)}input[type=number]:focus{borde
 
  <nav class="tabs" id="tabs" aria-label="Algorithm"></nav>
 
+ <main>
  <div class="cols">
   <section>
    <h2>Processes</h2>
-   <table><thead><tr><th>Name</th><th>Arrival</th><th>Burst</th><th>Priority</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+   <div class="scroll"><table><thead><tr><th>Name</th><th>Arrival</th><th>Burst</th><th class="pr-col" hidden>Priority</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+   <p class="warn" id="warn" role="status" hidden></p>
    <div class="q" id="qrow"><label for="q">Time quantum</label><input type="number" id="q" min="1" value="2"></div>
-   <div class="acts"><button class="btn" id="add"><svg class="i"><use href="#plus"/></svg>Add process</button><button class="btn" id="rand"><svg class="i"><use href="#shuffle"/></svg>Randomize</button><button class="btn" id="clr"><svg class="i"><use href="#trash"/></svg>Clear</button></div>
+   <div class="acts"><button class="btn" id="add"><svg class="i"><use href="#plus"/></svg>Add process</button><button class="btn" id="rand"><svg class="i"><use href="#shuffle"/></svg>Randomize</button><button class="btn" id="clr"><svg class="i"><use href="#trash"/></svg>Clear</button><button class="btn" id="share"><svg class="i"><use href="#link"/></svg>Share</button></div>
    <div class="presets" role="group" aria-label="Quick test presets"><span>Presets</span><button class="chipb" data-p="bal">Balanced</button><button class="chipb" data-p="conv">Convoy Effect</button><button class="chipb" data-p="idle">Idle Gap</button></div>
-   <p class="note">A lower priority number means higher priority.</p>
+   <p class="note" id="pnote">A lower priority number means higher priority.</p>
   </section>
   <section class="res">
-   <h2>Results</h2>
+   <div class="rh"><h2>Results</h2><button class="btn sm" id="csv" disabled><svg class="i"><use href="#download"/></svg>Export CSV</button></div>
    <p class="sub2">All times in ms. Turnaround = completion − arrival. Waiting = turnaround − burst.</p>
    <div class="scroll"><table id="rtab"></table></div>
   </section>
  </div>
 
- <section class="hero">
-  <div class="hh"><div><h2 id="gt"></h2><p class="desc" id="desc"></p></div></div>
-  <div class="scroll"><div id="gw"><div class="track" id="track"></div><div class="axis" id="axis"></div></div></div>
-  <div class="order" id="order"></div>
-  <div class="metrics" id="metrics"></div>
+ <section class="hero" id="gantt">
+  <div class="hh"><div><h2 id="gt"></h2><p class="desc" id="desc"></p></div><div class="hh-r"><span class="playcap" id="playcap" aria-live="polite"></span><button class="btn sm" id="playbtn" aria-pressed="false" disabled><svg class="i"><use href="#play"/></svg>Play</button></div></div>
+  <div class="scroll"><div id="gw"><div class="track" id="track"></div><div class="axis" id="axis" aria-hidden="true"></div></div></div>
+  <div class="order" id="order" aria-live="polite"></div>
+  <div class="stats" id="metrics" aria-live="polite"></div>
  </section>
  <section class="cmp" id="cmp"></section>
- <div class="tip" id="tip" role="tooltip"></div>
+ </main>
+ <div class="tip" id="tip" aria-hidden="true"></div>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
  <div class="mwrap" id="guide" role="dialog" aria-modal="true" aria-labelledby="gtitle" aria-hidden="true">
   <div class="modal">
    <div class="mh"><h2 id="gtitle">User Guide</h2><button class="x" id="gclose" aria-label="Close guide"><svg class="i"><use href="#x"/></svg></button></div>
    <p class="sub2">Quick reference for using the simulator and reading OS metrics.</p>
    <h3>How to use</h3>
    <ol>
-    <li><b>Choose an algorithm:</b> Pick any tab at the top (for <b>Round Robin</b>, adjust the <b>Time quantum</b>).</li>
-    <li><b>Edit processes:</b> Modify Arrival, Burst, and Priority directly, use <b>+ Add process</b> / <b>Clear</b>, or load a quick <b>Preset</b>.</li>
-    <li><b>Inspect results:</b> Hover any Gantt block for exact Start, Finish, and Duration, and compare all algorithms at the bottom.</li>
+    <li><b>Choose an algorithm:</b> Pick any tab at the top. For <b>Round Robin</b> adjust the <b>Time quantum</b>; <b>MLFQ</b> uses fixed 2/4/8 ms quanta with 20 ms aging.</li>
+    <li><b>Edit processes:</b> Modify Arrival, Burst, and Priority directly, use <b>+ Add process</b> / <b>Clear</b>, load a <b>Preset</b>, or <b>Share</b> a link to the current setup.</li>
+    <li><b>Inspect results:</b> Hover or focus any Gantt block for exact Start, Finish, and Duration. Use <b>Play</b> to step through the timeline, <b>Export CSV</b> to save the table, and compare all algorithms at the bottom.</li>
    </ol>
    <h3>Key formulas</h3>
    <ul>
@@ -260,117 +302,17 @@ input[type=number]:hover{border-color:var(--mute)}input[type=number]:focus{borde
    </ul>
    <h3>Priority rule</h3>
    <ul><li>A <b>lower number</b> means <b>higher priority</b> (Priority <code>1</code> runs before <code>2</code>).</li></ul>
+   <h3>Reading the timeline</h3>
+   <ul>
+    <li><b>Idle</b> means the CPU had nothing ready to run.</li>
+    <li><b>Context switches</b> counts how many times the CPU moved to a different run.</li>
+    <li><b>Throughput</b> is completed processes per second.</li>
+   </ul>
   </div>
  </div>
 </div>
 
-<script>
-const A={FCFS:['FCFS','fcfs','First come, first served','Processes run in the order they arrive. Simple, but a long job can hold up everything behind it.'],SJF:['SJF','bolt','Shortest job first','Of the processes that are ready, the one with the smallest burst runs next, and it is never interrupted.'],SRTF:['SRTF','timer','Shortest remaining time first','The preemptive form of SJF: a new arrival with less work left takes over the CPU.'],PRI:['Priority','flag','Priority scheduling','The ready process with the highest priority runs until it finishes.'],PRIP:['Priority (P)','layers','Preemptive priority','A newly arrived process with a higher priority interrupts the one that is running.'],RR:['Round Robin','rr','Round robin','Every process gets one time quantum, then goes to the back of the queue.']};
-const C=['#3b6df0','#e5703a','#1fa37a','#c2489c','#8a5cf0','#d9a21b','#0fa3b8','#e0524f','#5f8a2a','#6b7280'];
-let algo='FCFS';
-let procs=[[0,5,2],[1,3,1],[2,8,4],[3,6,3]].map((p,i)=>({id:'P'+(i+1),at:p[0],bt:p[1],pr:p[2]}));
-const $=s=>document.querySelector(s),col=i=>C[i%C.length],ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
-
-function sim(ps,al,q){
- const P=ps.map(p=>({...p,rem:p.bt,st:null,ct:0})),n=P.length,tl=[];let t=0,done=0;
- const push=(id,s,e)=>{const l=tl[tl.length-1];if(l&&l.id===id&&l.e===s)l.e=e;else tl.push({id,s,e})};
- if(al==='RR'){
-  const qu=[],seen=new Set();
-  const arr=()=>P.filter(p=>p.at<=t&&!seen.has(p.id)).sort((a,b)=>a.at-b.at).forEach(p=>{qu.push(p);seen.add(p.id)});
-  arr();
-  while(done<n){
-   if(!qu.length){const nx=Math.min(...P.filter(p=>!seen.has(p.id)).map(p=>p.at));push('idle',t,nx);t=nx;arr();continue}
-   const p=qu.shift();if(p.st===null)p.st=t;
-   const d=Math.min(q,p.rem);push(p.id,t,t+d);t+=d;p.rem-=d;arr();
-   if(p.rem>0)qu.push(p);else{p.ct=t;done++}
-  }
- }else{
-  const key={FCFS:p=>p.at,SJF:p=>p.bt,SRTF:p=>p.rem,PRI:p=>p.pr,PRIP:p=>p.pr}[al],pre=al==='SRTF'||al==='PRIP';let cur=null;
-  while(done<n){
-   const rd=P.filter(p=>p.at<=t&&p.rem>0);
-   if(!rd.length){const nx=Math.min(...P.filter(p=>p.rem>0).map(p=>p.at));push('idle',t,nx);t=nx;cur=null;continue}
-   const p=(!pre&&cur&&cur.rem>0)?cur:rd.sort((a,b)=>key(a)-key(b)||a.at-b.at)[0];
-   cur=p;if(p.st===null)p.st=t;
-   const d=pre?1:p.rem;push(p.id,t,t+d);t+=d;p.rem-=d;
-   if(!p.rem){p.ct=t;done++;cur=null}
-  }
- }
- P.forEach(p=>{p.tat=p.ct-p.at;p.wt=p.tat-p.bt;p.rt=p.st-p.at});
- return{P,tl,end:t};
-}
-function render(){
- const q=Math.max(1,+$('#q').value||1),valid=procs.filter(p=>p.bt>0);
- $('#gt').textContent=A[algo][2]+(algo==='RR'?' (quantum '+q+')':'');
- $('#desc').textContent=A[algo][3];
- if(!valid.length){
-  $('#gw').style.width='100%';
-  $('#track').innerHTML='<div class="empty">No processes yet — click <b>+ Add process</b> or pick a preset below to start.</div>';
-  $('#axis').innerHTML='';$('#order').style.display='none';$('#order').innerHTML='';$('#metrics').innerHTML='';
-  $('#rtab').innerHTML='<tbody><tr><td style="text-align:left;color:var(--mute);padding:16px 0">Add at least one process with Burst &gt; 0 to view metrics.</td></tr></tbody>';
-  $('#cmp').innerHTML='';return;
- }
- $('#order').style.display='flex';
- compare(valid,q);
- const r=sim(valid,algo,q),N=r.P.length,avg=k=>(r.P.reduce((a,p)=>a+p[k],0)/N).toFixed(2);
- const busy=r.tl.filter(s=>s.id!=='idle').reduce((a,s)=>a+s.e-s.s,0),t0=r.tl[0].s,total=r.end-t0;
- $('#metrics').innerHTML=[['clock','Average waiting',avg('wt')+'<small>ms</small>'],['loop','Average turnaround',avg('tat')+'<small>ms</small>'],['bolt','Average response',avg('rt')+'<small>ms</small>'],['gauge','CPU utilization',Math.round(busy/total*100)+'%']]
-  .map(m=>`<div class="m"><div class="tile">${ic(m[0])}</div><div><b>${m[2]}</b><span>${m[1]}</span></div></div>`).join('');
- const idx=id=>procs.findIndex(p=>p.id===id);
- $('#gw').style.width=`max(100%,${Math.max(total*34,320)}px)`;
- $('#track').innerHTML=r.tl.map(s=>`<div data-id="${s.id}" data-s="${s.s}" data-e="${s.e}" data-c="${s.id==='idle'?'':col(idx(s.id))}" class="blk ${s.id==='idle'?'idle':''}" style="left:${(s.s-t0)/total*100}%;width:${(s.e-s.s)/total*100}%;${s.id==='idle'?'':'background-color:'+col(idx(s.id))+';background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0))'}">${s.id==='idle'?'idle':s.id}</div>`).join('');
- $('#axis').innerHTML=[...new Set([t0,...r.tl.map(s=>s.e)])].map(v=>`<i style="left:${(v-t0)/total*100}%">${v}</i>`).join('');
- $('#order').innerHTML='<span class="ol">Execution order</span>'+r.tl.map(s=>s.id==='idle'?'<span class="op idle">IDLE</span>':`<span class="op" style="--c:${col(idx(s.id))}">${s.id}</span>`).join('<span class="oa" aria-hidden="true">→</span>');
- $('#rtab').innerHTML='<thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th><th>Finish</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead><tbody>'+
-  r.P.map(p=>`<tr><td class="pid"><span class="dot" style="background:${col(idx(p.id))}"></span>${p.id}</td>${[p.at,p.bt,p.pr,p.ct,p.tat,p.wt,p.rt].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+
-  `</tbody><tfoot><tr><td>Average</td><td></td><td></td><td></td><td></td><td>${avg('tat')}</td><td>${avg('wt')}</td><td>${avg('rt')}</td></tr></tfoot>`;
-}
-function compare(valid,q){
- const rs=Object.keys(A).map(k=>{const r=sim(valid,k,q),n=r.P.length;return{k,wt:r.P.reduce((a,p)=>a+p.wt,0)/n,tat:r.P.reduce((a,p)=>a+p.tat,0)/n}});
- const max=Math.max(...rs.map(r=>r.tat))||1,minWt=Math.min(...rs.map(r=>r.wt)),minTat=Math.min(...rs.map(r=>r.tat)),nm=k=>A[k][0]+(k==='RR'?' (q='+q+')':'');
- $('#cmp').innerHTML='<div class="ch"><div><h2>Compare algorithms</h2><p class="sub2">Waiting &amp; Turnaround time on the same scale. Shorter is better. Select a row to view it above.</p></div><div class="cleg" aria-label="Legend"><span><i class="wt"></i>Waiting time</span><span><i class="tat"></i>Turnaround time</span></div></div>'+
-  rs.map(r=>`<button class="cr ${r.k===algo?'on':''}" data-a="${r.k}"><span class="cn">${ic(A[r.k][1])}${nm(r.k)}</span><span class="bars"><span class="ct"><i style="width:${Math.max(r.wt/max*100,2)}%"></i></span><span class="ct tat"><i style="width:${Math.max(r.tat/max*100,2)}%"></i></span></span><span class="cv"><span class="cvr">${r.wt===minWt?'<em>Lowest</em>':''}<span>WT</span><b>${r.wt.toFixed(2)} ms</b></span><span class="cvr">${r.tat===minTat?'<em>Lowest</em>':''}<span>TAT</span><b>${r.tat.toFixed(2)} ms</b></span></span></button>`).join('');
-}
-function rows(){
- $('#rows').innerHTML=procs.map((p,i)=>`<tr><td class="pid"><span class="dot" style="background:${col(i)}"></span>${p.id}</td>`+
-  ['at','bt','pr'].map(k=>`<td><input type="number" min="${k==='at'?0:1}" value="${p[k]}" data-i="${i}" data-k="${k}" aria-label="${p.id} ${k}"></td>`).join('')+
-  `<td><button class="x" data-del="${i}" aria-label="Remove ${p.id}">${ic('x')}</button></td></tr>`).join('');
-}
-function tabs(){
- $('#tabs').innerHTML=Object.entries(A).map(([k,v])=>`<button data-a="${k}" aria-pressed="${k===algo}">${ic(v[1])}${v[0]}</button>`).join('');
- $('#qrow').style.display=algo==='RR'?'flex':'none';
-}
-$('#cmp').onclick=e=>{const b=e.target.closest('[data-a]');if(b){algo=b.dataset.a;tabs();render();window.scrollTo({top:0,behavior:'smooth'})}};
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-a]');if(b){algo=b.dataset.a;tabs();render()}};
-$('#rows').oninput=e=>{const t=e.target;if(t.dataset.k){procs[t.dataset.i][t.dataset.k]=Math.max(0,+t.value||0);render()}};
-$('#rows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){procs.splice(+d.dataset.del,1);procs.forEach((p,i)=>p.id='P'+(i+1));rows();render()}};
-$('#clr').onclick=()=>{procs=[];rows();render()};
-const gd=$('#guide');
-function toggleGuide(on){gd.classList.toggle('on',on);gd.setAttribute('aria-hidden',!on)}
-$('#hbtn').onclick=()=>toggleGuide(true);
-$('#gclose').onclick=()=>toggleGuide(false);
-gd.onclick=e=>{if(e.target===gd)toggleGuide(false)};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&gd.classList.contains('on'))toggleGuide(false)});
-$('#q').oninput=render;
-$('#add').onclick=()=>{if(procs.length<10){procs.push({id:'P'+(procs.length+1),at:procs.length,bt:3,pr:1});rows();render()}};
-$('#rand').onclick=()=>{const n=4+Math.floor(Math.random()*3);procs=Array.from({length:n},(_,i)=>({id:'P'+(i+1),at:Math.floor(Math.random()*7),bt:1+Math.floor(Math.random()*9),pr:1+Math.floor(Math.random()*5)}));rows();render()};
-const tip=$('#tip');
-function showTip(e){const b=e.target.closest&&e.target.closest('.blk');if(!b){tip.classList.remove('on');return}
- const id=b.dataset.id,s=+b.dataset.s,f=+b.dataset.e,idle=id==='idle';
- tip.innerHTML=`<div class="th"><span class="dot" style="background:${idle?'var(--mute)':b.dataset.c}"></span>${idle?'CPU idle':id}</div><div class="tr"><span>Start</span><b>${s} ms</b></div><div class="tr"><span>Finish</span><b>${f} ms</b></div><div class="tr"><span>Duration</span><b>${f-s} ms</b></div>`;
- tip.classList.add('on');
- const hw=tip.offsetWidth/2+12,flip=e.clientY-tip.offsetHeight-18<8;
- tip.classList.toggle('flip',flip);
- tip.style.left=Math.min(Math.max(e.clientX,hw),innerWidth-hw)+'px';tip.style.top=e.clientY+'px'}
-const trk=$('#track');['pointermove','pointerdown'].forEach(n=>trk.addEventListener(n,showTip));
-trk.addEventListener('pointerleave',()=>tip.classList.remove('on'));
-document.addEventListener('pointerdown',e=>{if(!trk.contains(e.target))tip.classList.remove('on')});
-addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
-const PRESETS={bal:[[0,6,2],[1,4,1],[2,2,4],[3,3,3]],conv:[[0,12,3],[1,2,1],[2,1,2],[3,2,4]],idle:[[2,2,2],[5,3,1],[10,4,3]]};
-$('.presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;procs=PRESETS[b.dataset.p].map((p,i)=>({id:'P'+(i+1),at:p[0],bt:p[1],pr:p[2]}));rows();render()};
-function theme(m){document.documentElement.dataset.theme=m;$('#tl').setAttribute('aria-pressed',m==='light');$('#td').setAttribute('aria-pressed',m==='dark')}
-$('#tl').onclick=()=>theme('light');$('#td').onclick=()=>theme('dark');
-theme(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-tabs();rows();render();
-</script>
+<script src="sim.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
